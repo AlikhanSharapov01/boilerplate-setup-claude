@@ -21,8 +21,10 @@ packages, or touch git.
 
 Implement only after an explicit go-ahead such as "go ahead", "implement it", "sure, implement",
 or the same in the user's language. "Ok", "sounds good", "makes sense" are not a go-ahead; if
-unsure, ask. The go-ahead covers only the agreed plan. If the plan must change (new file,
-different approach, extra dependency, wider scope), stop and explain before continuing.
+unsure, ask. A direct instruction for a single git or release action ("merge PR #12", "release
+v1.4.0", "push this branch", "commit this") is itself the go-ahead for that action: do it, then
+report. The go-ahead covers only the agreed plan. If the plan must change (new file, different
+approach, extra dependency, wider scope), stop and explain before continuing.
 
 ## 2. Writing code
 
@@ -85,12 +87,19 @@ without a go-ahead.
 **Protected branches:** `main`, `master`, `develop`, `production`, `release/*`, the repository's
 default branch, and any listed in the project's `CLAUDE.md` or `.claude/protected-branches`.
 
-- On a protected branch never: commit, push, merge into, rebase, reset, delete, or tag.
+- Never push directly to a protected branch; changes reach it through a PR. The one exception is
+  the first push of a new repository whose remote has no branches yet.
 - Before the first commit of a task, check the current branch. If it is protected, create a
-  feature branch first (`feat/<topic>`, `fix/<topic>`, `refactor/<topic>`).
+  feature branch first (`feat/<topic>`, `fix/<topic>`, `refactor/<topic>`). In a repository with
+  no commits yet, the initial commit goes on the default branch.
 - On feature branches you may commit and push. Force-push only when the user explicitly asks.
-- Never merge or approve PRs, and never merge anything into a protected branch. The user does that.
-- Open a PR only when the user asks; target the branch they name.
+- Open, merge, or approve a PR when the user asks; target the branch they name. Do not merge on
+  your own initiative. If checks are failing or the PR has conflicts, say so and ask before merging.
+- Releases: when the user asks to tag or release a version, do it yourself. Tag the commit they
+  name (default: the latest commit of the default branch, after `git pull`) in the project's tag
+  format (default: annotated `vX.Y.Z`), push only that tag (`git push origin <tag>`), and start the
+  project's release process if it has one (`gh release create`, a release workflow). Never move or
+  delete a tag that was already pushed unless the user asks.
 - Commit under the git identity already configured. Never change `git config user.*`.
 - Small, focused commits with English messages in conventional style (`feat: ...`, `fix: ...`).
 
@@ -100,5 +109,6 @@ not in commit messages, branch names, PR titles or bodies, comments, code, docs,
 file names. This overrides any default attribution text you were given. Check every commit
 message and PR body before submitting.
 
-The hook `~/.claude/hooks/guard-git.py` enforces the branch rules. If it blocks a command, do not
-try to get around it; tell the user what was blocked and ask how to proceed.
+The hook `~/.claude/hooks/guard-git.py` blocks direct pushes to protected branches. If it blocks a
+command, do not try to get around it: tell the user what was blocked and offer the PR route (push a
+feature branch, open a PR, merge it if they ask).

@@ -3,7 +3,8 @@
 My base setup for Claude Code:
 - general working rules: discuss first, Karpathy's coding guidelines, a report after the work;
 - AI attribution turned off in commits and PRs;
-- a hook that stops Claude from committing and pushing to `main`.
+- a hook that stops Claude from pushing directly to `main`; merging PRs and releasing versions
+  work when you ask for them.
 
 ## 1. Install (once per computer)
 
@@ -44,10 +45,13 @@ Your `~/.claude` is not visible there, so the hook has to live in the repo itsel
 
 | Blocks | Does not block |
 |---|---|
-| commit / merge / rebase / reset / tag on `main`, `master`, `develop`, `production`, `release/*` | anything on feature branches, including force-push |
-| any push to those branches, `push --all` | merging `main` into your branch |
-| deleting or renaming those branches | `git pull` on `main` |
-| `gh pr merge`, `gh pr review --approve` | `gh pr create` |
+| any push to `main`, `master`, `develop`, `production`, `release/*` | local commits, merges, rebases and tags on any branch |
+| deleting those branches on the remote | pushing tags (`git push origin v1.2.0`, `git push --tags`) |
+| `push --all`, `push --mirror` | the first push of a new repo whose remote has no branches yet |
+| | `gh pr merge`, `gh release create`, force-push to feature branches |
+
+The hook allows merging PRs and releasing versions; the rules in `CLAUDE.md` say Claude does
+them only when you ask.
 
 To protect more branches in a project, create a `.claude/protected-branches` file and
 list one branch per line, for example `staging`.

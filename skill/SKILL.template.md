@@ -38,9 +38,10 @@ Otherwise compare each global file with the embedded version and classify it:
   ask whether to replace it (with a backup) or keep it.
 
 `settings.json` is never replaced wholesale, because it usually holds other settings. Merge into
-the existing file: set the `attribution` keys, add the `deny` rules that are missing, and add the
-`PreToolUse` hook group if no hook already runs `guard-git.py`. Show the merged JSON in the
-proposal.
+the existing file: set the `attribution` keys, add the `deny` rules that are missing, remove
+`Bash(gh pr merge *)` and `Bash(gh pr review --approve *)` if present (older versions shipped
+them), and add the `PreToolUse` hook group if no hook already runs `guard-git.py`. Show the merged
+JSON in the proposal.
 
 ### 2. Inspect the project
 

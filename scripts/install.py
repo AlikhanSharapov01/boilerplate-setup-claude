@@ -20,6 +20,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAMP = time.strftime("%Y%m%d-%H%M%S")
 DRY = False
+# deny rules shipped by older versions of the boilerplate; removed from settings.json on install
+RETIRED_DENY = ["Bash(gh pr merge *)", "Bash(gh pr review --approve *)"]
 
 
 def say(msg):
@@ -53,6 +55,7 @@ def merge_settings(src, dst):
     merged.setdefault("attribution", {}).update(new["attribution"])
     if "permissions" in new:
         deny = merged.setdefault("permissions", {}).setdefault("deny", [])
+        deny[:] = [r for r in deny if r not in RETIRED_DENY]
         deny += [r for r in new["permissions"]["deny"] if r not in deny]
     new_hook = new["hooks"]["PreToolUse"][0]
     groups = merged.setdefault("hooks", {}).setdefault("PreToolUse", [])

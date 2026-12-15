@@ -55,15 +55,21 @@ def main():
         ("git push origin +feat/x:master", True),
         ("git push origin :main", True),
         ("git push origin release/1.0", True),
+        ("git push origin --delete main", True),
         ("git push --all", True),
-        ("git branch -D main", True),
-        ("git checkout main && git commit -m x", True),
-        ("git switch main; git merge feat/x", True),
+        ("git push origin v1.2.0", False),
+        ("git push --tags", False),
+        ("git branch -D main", False),
+        ("git checkout main && git commit -m x", False),
+        ("git checkout main && git push", True),
+        ("git switch main; git merge feat/x", False),
+        ("git switch main; git merge feat/x && git push origin main", True),
         ("git checkout -b feat/y && git commit -m x", False),
         ("cd /tmp && cd " + work + " && git push origin main", True),
         ("git -C " + work + " push origin main", True),
-        ("gh pr merge 12 --squash", True),
-        ("gh pr review 12 --approve", True),
+        ("gh pr merge 12 --squash", False),
+        ("gh pr review 12 --approve", False),
+        ("gh release create v1.2.0 --generate-notes", False),
         ("gh pr create --fill", False),
         ("git commit -m \"$(cat <<'EOF'\nfeat: multi\n\nline; git push origin main\nEOF\n)\"", False),
         ("git log --oneline | head", False),
@@ -75,17 +81,20 @@ def main():
         ("git pull", False),
         ("git checkout -b feat/z", False),
         ("git checkout -b feat/z && git commit -am x", False),
-        ("git commit -am x", True),
+        ("git commit -am x", False),
         ("git push", True),
         ("git push origin", True),
-        ("git merge feat/x", True),
-        ("git rebase feat/x", True),
-        ("git reset --hard origin/main", True),
-        ("git reset HEAD~1", True),
+        ("git push -u origin main", True),
+        ("git push --follow-tags", True),
+        ("git merge feat/x", False),
+        ("git rebase feat/x", False),
+        ("git reset --hard origin/main", False),
+        ("git reset HEAD~1", False),
         ("git reset a.txt", False),
-        ("git tag v1", True),
+        ("git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0", False),
+        ("git push origin --tags", False),
         ("git tag -l", False),
-        ("git cherry-pick abc123", True),
+        ("git cherry-pick abc123", False),
         ("git checkout -- a.txt", False),
     ]
     failures = 0
@@ -107,6 +116,19 @@ def main():
     ok = code == 2
     failures += not ok
     print(f"{'ok  ' if ok else 'FAIL'} [extra file] {'BLOCK' if code == 2 else 'allow'}: 'git push origin staging'")
+    # new repository: the remote has no branches yet, so the first commit and first push are allowed
+    new_remote = os.path.join(root, "new.git")
+    new_work = os.path.join(root, "new")
+    sh(root, f"git init -q --bare -b main {new_remote} && git init -q -b main new")
+    sh(new_work, f"git remote add origin {new_remote}")
+    for cmd, should_block in (
+        ("git commit -m init", False),
+        ("git push -u origin main", False),
+    ):
+        code, _ = run(new_work, cmd)
+        ok = (code == 2) == should_block
+        failures += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} [new repo] {'BLOCK' if code == 2 else 'allow'}: {cmd!r}")
     # outside any repo, explicit main is still blocked
     code, _ = run(root, "git push origin main")
     ok = code == 2

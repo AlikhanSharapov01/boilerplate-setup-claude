@@ -8,9 +8,7 @@
   "permissions": {
     "deny": [
       "Bash(git push origin main *)",
-      "Bash(git push origin master *)",
-      "Bash(gh pr merge *)",
-      "Bash(gh pr review --approve *)"
+      "Bash(git push origin master *)"
     ]
   },
   "hooks": {
